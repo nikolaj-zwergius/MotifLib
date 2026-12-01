@@ -112,13 +112,11 @@ def clean_pdb_file(file_path: Path) -> None:
             writer.writelines(cleaned_lines)
 
 
-def clean_rna_lib_pdb_files(root_dir: Path | None = None) -> None:
-    if root_dir is None:
-        root_dir = MOTIF_PATH
-    dirs = os.listdir(root_dir)  
+def clean_rna_lib_pdb_files() -> None:
+    dirs = os.listdir(MOTIF_PATH)  
   
     for folder in dirs:
-        path = Path(root_dir)/folder
+        path = Path(MOTIF_PATH)/folder
         if not path.is_dir():
             continue
 
