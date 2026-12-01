@@ -1,6 +1,6 @@
 from os import listdir
 from pathlib import Path
-from rope.definitions.rope_def import MOTIF_PATH
+from rope.Constants import MOTIF_PATH
 
 
 def find_packages() -> tuple[list[Path], list[Path], list[Path], list[Path]]:

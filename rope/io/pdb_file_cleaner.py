@@ -6,7 +6,7 @@ library names.
 """
 
 from pathlib import Path
-from rope.definitions.rope_def import MOTIF_PATH
+from rope.Constants import MOTIF_PATH
 import os
 STANDARD_ATOM_NAME_MAP = {
     'O1P': 'OP1',
