@@ -4,7 +4,7 @@
 *.pl
 *.bak
 *.pdb
-!**/RNA_lib/**/*.pdb
+!**/motif_lib/**/*.pdb
 
 test*
 **/linecounter*
