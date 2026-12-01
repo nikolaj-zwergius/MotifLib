@@ -2,8 +2,11 @@ from __future__ import annotations
 import numpy as np
 from pathlib import Path
 from rope.model.StructuralElement import StructuralElement
-from rope.definitions.rope_def import FOLDER,structural_markers
-from rope.utils.dim3_utils import get_sugar_cords
+from rope.Constants import FOLDER,structural_markers
+from rope.Constants import SUGAR_ATOMS
+from typing import Mapping
+from numpy import ndarray
+
 
 
 class Motif3D(StructuralElement):
@@ -62,7 +65,19 @@ class Motif3D(StructuralElement):
             return
         if len(self.build_cords) != self.len:
             raise Exception(f"{self.name}: Length of pdb {len(self.build_cords)} is not the same as Length of motif elements {self.len}")
-        
+
+    def get_sugar_cords(self, res_ind: int) -> np.ndarray:
+        sugar_coord = {}
+        sugar_coord_list=[]
+        coords = self.coord_dict[res_ind]
+        for atom in coords.keys():
+            if atom in SUGAR_ATOMS:
+                sugar_coord[atom] = coords[atom]
+        sc_sorted = sorted(sugar_coord.keys())
+        for i in range(len(sc_sorted)):
+            sugar_coord_list.append(sugar_coord[sc_sorted[i]])
+        sugar_coord = np.array(sugar_coord_list, dtype=np.float32)
+        return sugar_coord
 
     def _generate_cords(
         self,
