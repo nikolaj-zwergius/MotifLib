@@ -16,7 +16,7 @@ def find_packages() -> tuple[list[Path], list[Path], list[Path], list[Path]]:
     type_files = []
 
     PROGRAM_DIR = Path(__file__).resolve().parent.parent
-    folder_path = Path(PROGRAM_DIR/"data"/"RNA_lib/modules")
+    folder_path = Path(PROGRAM_DIR/"RNA_lib/modules")
     for type_dir in listdir(folder_path):
         type_path = folder_path/type_dir
         if type_path.is_file():

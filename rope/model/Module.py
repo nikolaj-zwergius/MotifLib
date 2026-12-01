@@ -4,7 +4,6 @@ from pathlib import Path
 from rope.model.StructuralElement import StructuralElement
 from rope.definitions.rope_def import FOLDER,structural_markers
 from rope.utils.dim3_utils import get_sugar_cords
-from rope.model.range_dict import RangeDict
 
 
 class Module(StructuralElement):
@@ -281,7 +280,10 @@ class segmented_module(Module):
         start_res_coord = []
         segment_other_res_coord_list = []
 
-        segment_range = RangeDict()
+        residue_to_segment: dict[int, int] = {}
+        
+
+
         current = 1
         element = 0
         
@@ -291,7 +293,8 @@ class segmented_module(Module):
         for seg in self.segments:
             for mark in structural_markers:
                 seg = seg.replace(mark,"")
-            segment_range[range(current,current+len(seg)+1)] = element
+            for residue_id in range(current, current + len(seg) + 1):
+                residue_to_segment[residue_id] = element
             if element >= len(self.spacer):
                 break
             current += len(seg)
@@ -300,14 +303,15 @@ class segmented_module(Module):
         
         
         try:
-            segment_coords = [[] for i in range(len(segment_range))]
+            segment_coords = [[] for _ in self.segments]
             line_count = 0
             with open(FOLDER/self.file, 'r') as f:
                 for line in f:
                     if not line.startswith('ATOM'):
                         continue
-                    if int(line[22:26]) in segment_range:
-                        segment_coords[segment_range[int(line[22:26])]].append(line)
+                    segment_index = residue_to_segment.get(int(line[22:26]))
+                    if segment_index is not None:
+                        segment_coords[segment_index].append(line)
         
         except FileNotFoundError:
             print(f"File {self.file} not found. Please check the file path.")
