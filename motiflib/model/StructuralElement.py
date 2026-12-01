@@ -1,5 +1,7 @@
 import numpy as np
 from pathlib import Path
+from motiflib.Constants import SUGAR_ATOMS
+
 class StructuralElement():
     """Base state and parser contract for PDB-backed structural elements.
 
@@ -17,6 +19,24 @@ class StructuralElement():
         self.last_coord: np.ndarray | None = None
         self.coord_dict: None|list[dict[str, tuple[float, float, float]]] = None
         self.symbol = symbol
+
+
+    def get_sugar_cords(self, res_ind: int|None = None, coords: dict[str, tuple[float, float, float]]|None = None) -> np.ndarray:
+            sugar_coord = {}
+            sugar_coord_list=[]
+    
+            if coords is None and res_ind is not None:
+                assert self.coord_dict is not None
+                coords = self.coord_dict[res_ind]
+            assert coords is not None
+            for atom in coords.keys():
+                if atom in SUGAR_ATOMS:
+                    sugar_coord[atom] = coords[atom]
+            sc_sorted = sorted(sugar_coord.keys())
+            for i in range(len(sc_sorted)):
+                sugar_coord_list.append(sugar_coord[sc_sorted[i]])
+            sugar_coord = np.array(sugar_coord_list, dtype=np.float32)
+            return sugar_coord
     
     def generate_cords(self) -> None:
         self.start_cord,self.build_cords,self.build_lines,self.last_coord,self.coord_dict,self.file_found = self._generate_cords()

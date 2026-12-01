@@ -3,7 +3,6 @@ import numpy as np
 from pathlib import Path
 from motiflib.model.StructuralElement import StructuralElement
 from motiflib.Constants import FOLDER,structural_markers
-from motiflib.Constants import SUGAR_ATOMS
 from typing import Mapping
 from numpy import ndarray
 
@@ -66,22 +65,7 @@ class Motif3D(StructuralElement):
         if len(self.build_cords) != self.len:
             raise Exception(f"{self.name}: Length of pdb {len(self.build_cords)} is not the same as Length of motif elements {self.len}")
 
-    def get_sugar_cords(self, res_ind: int|None = None, coords: dict[str, tuple[float, float, float]]|None = None) -> np.ndarray:
-        sugar_coord = {}
-        sugar_coord_list=[]
-
-        if coords is None and res_ind is not None:
-            assert self.coord_dict is not None
-            coords = self.coord_dict[res_ind]
-        assert coords is not None
-        for atom in coords.keys():
-            if atom in SUGAR_ATOMS:
-                sugar_coord[atom] = coords[atom]
-        sc_sorted = sorted(sugar_coord.keys())
-        for i in range(len(sc_sorted)):
-            sugar_coord_list.append(sugar_coord[sc_sorted[i]])
-        sugar_coord = np.array(sugar_coord_list, dtype=np.float32)
-        return sugar_coord
+    
 
     def _generate_cords(
         self,
