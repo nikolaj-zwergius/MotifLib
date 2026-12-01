@@ -4,7 +4,7 @@ from motiflib.io.motif_loader import load_motif
 from motiflib.model.Motif3D import Motif3D
 from motiflib.model.records import IndexEntry
 
-class motifCache:
+class MotifCache:
 
     """Reuse motif instances by ``(symbol, requested_variant)`` key.
 
