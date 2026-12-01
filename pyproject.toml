@@ -1,0 +1,40 @@
+[project]
+name = "MotifLib"
+version = "0.1.0"
+description = "RNA structural motif library"
+requires-python = ">=3.10.12"
+readme = "README.md"
+license = {text = "GPL-3.0 license"}
+authors = [
+  { name = "Nikolaj Holck Zwergius" }
+]
+
+dependencies = [
+    "numpy>=2.1.0",
+]
+
+
+[project.scripts]
+MotifLib  = "MotifLib.library:main"
+
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.package-data]
+rope = ["data/**/*"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["motiflib*"]
+
+
+[tool.setuptools]
+include-package-data = true
+
+
+[project.urls]
+Homepage = "https://github.com/nikolaj-zwergius/MotifLib.git"
+
+
+
