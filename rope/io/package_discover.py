@@ -1,5 +1,6 @@
 from os import listdir
 from pathlib import Path
+from rope.definitions.rope_def import MOTIF_PATH
 
 
 def find_packages() -> tuple[list[Path], list[Path], list[Path], list[Path]]:
@@ -15,11 +16,9 @@ def find_packages() -> tuple[list[Path], list[Path], list[Path], list[Path]]:
     root_files = []
     type_files = []
 
-    PROGRAM_DIR = Path(__file__).resolve().parent.parent
-    folder_path = Path(PROGRAM_DIR/"RNA_lib/motifs")
-    print(folder_path)
-    for type_dir in listdir(folder_path):
-        type_path = folder_path/type_dir
+
+    for type_dir in listdir(MOTIF_PATH):
+        type_path = MOTIF_PATH/type_dir
         if type_path.is_file():
             root_files.append(type_path)
             continue

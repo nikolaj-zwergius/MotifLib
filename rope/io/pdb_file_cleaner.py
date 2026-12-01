@@ -6,7 +6,7 @@ library names.
 """
 
 from pathlib import Path
-from rope.definitions.rope_def import ROOT
+from rope.definitions.rope_def import MOTIF_PATH
 import os
 STANDARD_ATOM_NAME_MAP = {
     'O1P': 'OP1',
@@ -114,7 +114,7 @@ def clean_pdb_file(file_path: Path) -> None:
 
 def clean_rna_lib_pdb_files(root_dir: Path | None = None) -> None:
     if root_dir is None:
-        root_dir = ROOT/"data/RNA_lib/motifs"
+        root_dir = MOTIF_PATH
     dirs = os.listdir(root_dir)  
   
     for folder in dirs:

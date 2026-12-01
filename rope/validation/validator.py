@@ -2,7 +2,7 @@ from rope.io.package_discover import find_packages
 from rope.io.index_handler import load_index, write_index, index_line_maker
 from rope.model.records import ValidationStatus,ValidationResult,ValidationReport,Validationcontext
 from rope.model.records import IndexEntry
-from rope.io.toml_io import load_toml
+from rope.io.motif_loader import load_toml
 try:from tomllib import TOMLDecodeError
 except ImportError: from tomli import TOMLDecodeError
 from pathlib import Path
@@ -308,7 +308,7 @@ def validate_index_state(
     path = str(Path(context.path.parent.stem)/Path(context.path.stem))
     if symbol in index:
         if path != str(Path(index[symbol].path)).replace(f"{chr(92)}","/"):
-            result.errors.append((error_type,f"Symbol {symbol} already assigned to {index[symbol].path}").replace(f"{chr(92)}","/"))
+            result.errors.append((error_type,f"Symbol {symbol} already assigned to {index[symbol].path.replace(f"{chr(92)}","/")}"))
     for i in index.keys():
         if name == index[i].name and symbol != index[i] and path != str(Path(index[i].path)).replace(f"{chr(92)}","/"):
             result.errors.append((error_type,f"Name {name} already assigned to {index[symbol].path}"))

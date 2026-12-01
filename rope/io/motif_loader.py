@@ -1,9 +1,19 @@
 from pathlib import Path
 from typing import Any
 
-from rope.io.toml_io import load_toml
 from rope.model.Motif3D import Motif3D, segmented_motif3D
-from rope.definitions.rope_def import ROOT
+from rope.definitions.rope_def import MOTIF_PATH
+
+try: import tomllib
+except ImportError:
+    import tomli as tomllib
+
+
+def load_toml(package_path: str | Path) -> dict[str, Any]:
+    with open(package_path, "rb") as f:
+        data = tomllib.load(f)
+
+    return data
 
 
 def load_motif(path: str | Path, wanted_variant: str) -> Motif3D | segmented_motif3D:
@@ -15,7 +25,7 @@ def load_motif(path: str | Path, wanted_variant: str) -> Motif3D | segmented_mot
     matching entry exists; other missing variants raise ``KeyError``. An
     unrecognized motif type raises ``TypeError``.
     """
-    path =  ROOT/"data/RNA_lib/motifs"/path
+    path =  MOTIF_PATH/path
     toml = load_toml(path/"motif.toml")
     meta: dict[str, Any] = toml.get("metadata",{})
     motif: dict[str, Any] = toml.get("motif",{})
