@@ -3,10 +3,8 @@ from typing import Any
 
 from motiflib.model.Motif3D import Motif3D, segmented_motif3D
 from motiflib.Constants import MOTIF_PATH
+import tomllib
 
-try: import tomllib
-except ImportError:
-    import tomli as tomllib
 
 
 def load_toml(package_path: str | Path) -> dict[str, Any]:

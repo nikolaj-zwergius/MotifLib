@@ -3,8 +3,7 @@ from motiflib.io.index_handler import load_index, write_index, index_line_maker
 from motiflib.model.records import ValidationStatus,ValidationResult,ValidationReport,Validationcontext
 from motiflib.model.records import IndexEntry
 from motiflib.io.motif_loader import load_toml
-try:from tomllib import TOMLDecodeError
-except ImportError: from tomli import TOMLDecodeError
+from tomllib import TOMLDecodeError
 from pathlib import Path
 from typing import Any
 

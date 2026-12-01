@@ -2,7 +2,7 @@
 name = "MotifLib"
 version = "0.1.0"
 description = "RNA structural motif library"
-requires-python = ">=3.10.12"
+requires-python = ">=3.11"
 readme = "README.md"
 license = {text = "GPL-3.0 license"}
 authors = [
