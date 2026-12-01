@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from typing import Any
-from rope.model.Module import Module,segmented_module
+from rope.model.motif import motif,segmented_motif
 from enum import Enum
 from pathlib import Path
 from numpy import ndarray
@@ -36,18 +36,18 @@ class ValidationReport:
 
     package:str
     path:Path
-    module:str|None
+    motif:str|None
     reports:list[ValidationResult]
     validated:ValidationStatus
     indexed: bool
 
 @dataclass
 class IndexEntry:
-    """Module metadata parsed from one pipe-delimited index row.
+    """motif metadata parsed from one pipe-delimited index row.
 
     ``sequence`` contains the row's segment/spacer text with commas removed;
     ``segments`` contains its segment entries, and ``len`` excludes ``^``
-    structural markers. ``type`` selects the module class used by the loader.
+    structural markers. ``type`` selects the motif class used by the loader.
     """
 
     symbol: str
@@ -57,7 +57,7 @@ class IndexEntry:
     priority:int
     sequence:str
     segments: list[str]
-    type: type[Module]|type[segmented_module]
+    type: type[motif]|type[segmented_motif]
     has_constrain:bool
     constrains: list[str]
     index_line:str

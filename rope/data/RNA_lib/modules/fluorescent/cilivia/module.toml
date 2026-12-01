@@ -3,7 +3,7 @@ name = "cilivia"
 source = "PDB"
 doi="https://doi.org/10.1038/s41589-024-01633-1"
 
-[module]
+[motif]
 symbol  = "C"
 type = "segmented"
 priority = 2

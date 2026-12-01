@@ -6,8 +6,8 @@ from rope.definitions.rope_def import FOLDER,structural_markers
 from rope.utils.dim3_utils import get_sugar_cords
 
 
-class Module(StructuralElement):
-    """PDB-backed module with sequence-checked build coordinates.
+class motif(StructuralElement):
+    """PDB-backed motif with sequence-checked build coordinates.
 
     The first PDB residue is the attachment anchor; later residues provide the
     build coordinates. When a sequence is supplied and the source file exists,
@@ -44,7 +44,7 @@ class Module(StructuralElement):
         self.segments = NotImplemented
 
         
-    def inverted(self) -> Module:
+    def inverted(self) -> motif:
         """Subclass hook; raise ``NotImplementedError`` until inversion is supported."""
         raise NotImplementedError
 
@@ -61,7 +61,7 @@ class Module(StructuralElement):
             self.len = 0
             return
         if len(self.build_cords) != self.len:
-            raise Exception(f"{self.name}: Length of pdb {len(self.build_cords)} is not the same as Length of Module elements {self.len}")
+            raise Exception(f"{self.name}: Length of pdb {len(self.build_cords)} is not the same as Length of motif elements {self.len}")
         
 
     def _generate_cords(
@@ -74,7 +74,7 @@ class Module(StructuralElement):
         list[dict[str, tuple[float, float, float]]],
         bool,
     ]:
-        """Read the module PDB into start, residue, and final coordinates.
+        """Read the motif PDB into start, residue, and final coordinates.
 
         The first PDB residue is the attachment point and is not included in
         the build-residue lists. Coordinates from each later residue are
@@ -87,7 +87,7 @@ class Module(StructuralElement):
             file-found flag.
 
         Raises:
-            FileNotFoundError: If the module PDB cannot be opened.
+            FileNotFoundError: If the motif PDB cannot be opened.
             ValueError: If residue identifiers or coordinates are invalid.
         """
         start_res_id = None
@@ -127,7 +127,7 @@ class Module(StructuralElement):
     def get_ligand_coords(
         self,
     ) -> tuple[list[np.ndarray], list[list[str]]]:
-        """Read ligand residues matching ``self.ligand`` from the module PDB.
+        """Read ligand residues matching ``self.ligand`` from the motif PDB.
 
         Returns:
             A pair containing float32 coordinate arrays and original PDB lines
@@ -135,7 +135,7 @@ class Module(StructuralElement):
             lists.
 
         Raises:
-            FileNotFoundError: If the module PDB cannot be opened.
+            FileNotFoundError: If the motif PDB cannot be opened.
             ValueError: If a matching residue's identifiers or coordinates
                 are invalid.
         """
@@ -164,7 +164,7 @@ class Module(StructuralElement):
             print(f"File {self.file} not found. Please check the file path.")
             raise
         
-    def _copy_state(self, variant: Module) -> None:
+    def _copy_state(self, variant: motif) -> None:
         self.name = variant.name
         self.file = variant.file
         self.symbol = variant.symbol
@@ -181,14 +181,14 @@ class Module(StructuralElement):
         self.coord_dict = variant.coord_dict
 
     def __str__(self) -> str:
-        return f"Module: {self.name}"
+        return f"motif: {self.name}"
 
     def __repr__(self) -> str:
-        return f"Module: {self.name}"
+        return f"motif: {self.name}"
 
 
-class segmented_module(Module):
-    """Module with separately addressable structural segments and spacers.
+class segmented_motif(motif):
+    """motif with separately addressable structural segments and spacers.
 
     The spacer list must contain exactly one fewer entry than the segment
     sequence, and each segment's sequence length must match its parsed PDB
@@ -232,7 +232,7 @@ class segmented_module(Module):
             try:
                 assert len(self.segment_build_cords[i])==len(self.segments[i])
             except AssertionError:
-                raise AssertionError(f"Length of segment sequence {i} of module {self.name} is  {len(self.segments[i])}, but only {len(self.segment_build_cords[i])} residues were found")
+                raise AssertionError(f"Length of segment sequence {i} of motif {self.name} is  {len(self.segments[i])}, but only {len(self.segment_build_cords[i])} residues were found")
                 
 
         self.full_start_cord = self.start_cord
@@ -269,7 +269,7 @@ class segmented_module(Module):
             residue lines, final sugars, and atom-coordinate dictionaries.
 
         Raises:
-            FileNotFoundError: If the module PDB cannot be opened.
+            FileNotFoundError: If the motif PDB cannot be opened.
             ValueError: If a residue identifier or coordinate is invalid.
         """
         segment_sugar_coord = []
@@ -356,7 +356,7 @@ class segmented_module(Module):
             seq_index += 1
         return segment_sugar_coord, segment_other_res_coord_list, segment_other_res_lines, segment_last_coord,segment_other_res_coord_dict
     
-    def _copy_state_segments_variants(self, variant: segmented_module) -> None:
+    def _copy_state_segments_variants(self, variant: segmented_motif) -> None:
         self.segments = variant.segments
         self.spacer = variant.spacer
         self.segment_start_cord = variant.segment_start_cord
@@ -388,14 +388,14 @@ class segmented_module(Module):
         self.reset_elements()
 
 
-    def inverted(self) -> inv_segmented_module:
-        mod = inv_segmented_module("i"+self.name,self.file,"i"+self.symbol,self.segments,self.spacer,self.priority,self.ligand)
+    def inverted(self) -> inv_segmented_motif:
+        mod = inv_segmented_motif("i"+self.name,self.file,"i"+self.symbol,self.segments,self.spacer,self.priority,self.ligand)
         return mod
     
 
     
-class inv_segmented_module(segmented_module):
-    """Segmented module whose parsed structural segments are ordered in reverse."""
+class inv_segmented_motif(segmented_motif):
+    """Segmented motif whose parsed structural segments are ordered in reverse."""
 
     def __init__(
         self,

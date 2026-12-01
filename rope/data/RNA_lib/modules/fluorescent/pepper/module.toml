@@ -3,7 +3,7 @@ name = "pepper"
 source = "PDB"
 doi="https://doi.org/10.1038/s41589-021-00884-6"
 
-[module]
+[motif]
 symbol  = "P"
 type = "segmented"
 priority = 2

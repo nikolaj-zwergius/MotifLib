@@ -3,9 +3,9 @@ name = "Mango"
 source = "PDB"
 doi="https://doi.org/10.1038/nchembio.2392"
 
-[module]
+[motif]
 symbol  = "M"
-type = "module"
+type = "motif"
 priority = 2
 sequence = "CGAAGGGACGGUGCGGAGAGGAGAG"
 nonstandard = false

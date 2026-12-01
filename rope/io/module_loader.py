@@ -2,23 +2,23 @@ from pathlib import Path
 from typing import Any
 
 from rope.io.toml_io import load_toml
-from rope.model.Module import Module, segmented_module
+from rope.model.motif import motif, segmented_motif
 from rope.definitions.rope_def import ROOT
 
 
-def load_module(path: str | Path, wanted_variant: str) -> Module | segmented_module:
-    """Load a module definition and its requested variant from the RNA library.
+def load_motif(path: str | Path, wanted_variant: str) -> motif | segmented_motif:
+    """Load a motif definition and its requested variant from the RNA library.
 
-    Relative ``path`` values are resolved under the library's module directory.
-    The TOML's ``module.type`` selects a regular or segmented module. The
+    Relative ``path`` values are resolved under the library's motif directory.
+    The TOML's ``motif.type`` selects a regular or segmented motif. The
     ``default`` table is used for the requested ``"default"`` variant when no
     matching entry exists; other missing variants raise ``KeyError``. An
-    unrecognized module type raises ``TypeError``.
+    unrecognized motif type raises ``TypeError``.
     """
-    path =  ROOT/"data/RNA_lib/modules"/path
-    toml = load_toml(path/"module.toml")
+    path =  ROOT/"data/RNA_lib/motifs"/path
+    toml = load_toml(path/"motif.toml")
     meta: dict[str, Any] = toml.get("metadata",{})
-    module: dict[str, Any] = toml.get("module",{})
+    motif: dict[str, Any] = toml.get("motif",{})
     variant: dict[str, Any] = toml.get("variant",{}).get(wanted_variant,{})
     if variant == {}:
         defualt = toml.get("default",{})
@@ -28,21 +28,21 @@ def load_module(path: str | Path, wanted_variant: str) -> Module | segmented_mod
             raise KeyError("Invalid ligand given")
 
     name = meta.get("name","")
-    symbol = module.get("symbol","")
-    sequence= module.get("sequence",None)
-    priority = int(module.get("priority",0))
-    nonstandard = bool(module.get("nonstandard",False))
+    symbol = motif.get("symbol","")
+    sequence= motif.get("sequence",None)
+    priority = int(motif.get("priority",0))
+    nonstandard = bool(motif.get("nonstandard",False))
     file = path/variant.get("file","")
-    module_type= module.get("type")
+    motif_type= motif.get("type")
     ligand = variant.get("ligand",None)
 
 
-    if module_type == "module":
-        mod =Module(name,file,symbol,sequence,priority,nonstandard,ligand)
-    elif module_type == "segmented":
-        sequence = module.get("segments",[])
-        spacer = module.get("spacer",[])
-        mod = segmented_module(name,file,symbol,sequence,spacer,priority,ligand)
+    if motif_type == "motif":
+        mod =motif(name,file,symbol,sequence,priority,nonstandard,ligand)
+    elif motif_type == "segmented":
+        sequence = motif.get("segments",[])
+        spacer = motif.get("spacer",[])
+        mod = segmented_motif(name,file,symbol,sequence,spacer,priority,ligand)
     else:
-        raise TypeError("No valid type for module is given")
+        raise TypeError("No valid type for motif is given")
     return mod

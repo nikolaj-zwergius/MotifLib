@@ -4,9 +4,9 @@ source = "PDB"
 doi=""
 
 
-[module]
+[motif]
 symbol  = "sQ"
-type = "module"
+type = "motif"
 priority = 3
 sequence = "AUACAAGGUGAGCCCAAUAAUAUGGUUUGGGUUAGGAUAGGAAGUAGAGCCUUAAACUCUCUAAGCGGUAU"
 nonstandard = false

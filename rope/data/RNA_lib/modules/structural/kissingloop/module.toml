@@ -2,9 +2,9 @@
 name = "Kissingloop"
 source = "ROAD"
 
-[module]
+[motif]
 symbol = "K"
-type = "module"
+type = "motif"
 priority = 2
 sequence = "NNAANNNNNNANN"
 nonstandard = false

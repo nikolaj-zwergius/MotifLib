@@ -3,7 +3,7 @@ name = "90-bend"
 source = "PDB"
 doi="https://doi.org/10.1093/nar/gkae1218"
 
-[module]
+[motif]
 symbol  = "bN"
 type = "segmented"
 priority = 1

@@ -3,9 +3,9 @@ name = "beetroot"
 source = "PDB"
 doi="https://doi.org/10.1038/s41467-023-38683-3"
 
-[module]
+[motif]
 symbol  = "bR"
-type = "module"
+type = "motif"
 priority = 2
 sequence = "GCGCCGGUUAGGCAGAGGUGGGUGGUGUGGAGGAGUAUCUGUCCGGCGC"
 nonstandard = false

@@ -2,9 +2,9 @@
 name = "Tetraloop"
 source = "ROAD"
 
-[module]
+[motif]
 symbol = "T"
-type = "module"
+type = "motif"
 priority = 2
 sequence = "NUUCGN"
 nonstandard = false

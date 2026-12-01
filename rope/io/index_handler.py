@@ -2,12 +2,12 @@ from typing import Any, Mapping
 
 from rope.definitions.rope_def import ROOT
 from rope.model.records import IndexEntry
-from rope.model.Module import Module, segmented_module
+from rope.model.motif import motif, segmented_motif
 from pathlib import Path
 
 
 def build_IndexEntry(index_line: str) -> IndexEntry:
-    """Parse one pipe-delimited module index row into an :class:`IndexEntry`.
+    """Parse one pipe-delimited motif index row into an :class:`IndexEntry`.
 
     The row's sequence column also encodes alternating segments and spacers;
     ``^`` markers are excluded from the reported length. Malformed rows or
@@ -21,9 +21,9 @@ def build_IndexEntry(index_line: str) -> IndexEntry:
     if constrains != [""]:
         has_constrains = True
     if len(segments) == 1:
-        type = Module
+        type = motif
     else:
-        type = segmented_module
+        type = segmented_motif
     entry = IndexEntry(
         symbol= line_list[0],
         name=line_list[1],
@@ -59,30 +59,30 @@ def read_index() -> list[str]:
 
 
 def index_line_maker(toml: Mapping[str, Any], path: Path) -> tuple[str, str]:
-    """Build the index row and optional variant-index row for a module TOML.
+    """Build the index row and optional variant-index row for a motif TOML.
 
-    The first result is the module row. The second is empty when there are no
+    The first result is the motif row. The second is empty when there are no
     variants; otherwise it has the form ``symbol|default|variant,variant``.
     """
     index_line = []
     
     
-    index_line.append(toml.get("module",{}).get("symbol"))
+    index_line.append(toml.get("motif",{}).get("symbol"))
     index_line.append(toml.get("metadata",{}).get("name"))
     index_line.append(str(Path(path.parent.parent.stem)/path.parent.stem))
-    if toml.get("module",{}).get("type") == "segmented":
+    if toml.get("motif",{}).get("type") == "segmented":
         
-        segments = toml.get("module",{}).get("segments")
-        spacer = toml.get("module",{}).get("spacer")
+        segments = toml.get("motif",{}).get("segments")
+        spacer = toml.get("motif",{}).get("spacer")
         string = segments[0] +","
         for i in range(len(spacer)):
             string += spacer[i] +","
             string += segments[i+1]
         index_line.append(string)
     else:
-        index_line.append(toml.get("module",{}).get("sequence",""))
-    index_line.append(str(toml.get("module",{}).get("priority",0)))
-    index_line.append(",".join(toml.get("module",{}).get("constraints","")))
+        index_line.append(toml.get("motif",{}).get("sequence",""))
+    index_line.append(str(toml.get("motif",{}).get("priority",0)))
+    index_line.append(",".join(toml.get("motif",{}).get("constraints","")))
 
     variants = toml.get("variant",{}).keys()
     variant_list= []
@@ -91,7 +91,7 @@ def index_line_maker(toml: Mapping[str, Any], path: Path) -> tuple[str, str]:
         default_name = toml.get("default",{}).get("name","default")
         for variant in variants:
            variant_list.append(variant)
-        variant_line = toml.get("module",{}).get("symbol")+"|"+default_name+"|"+",".join(variant_list)
+        variant_line = toml.get("motif",{}).get("symbol")+"|"+default_name+"|"+",".join(variant_list)
     return "|".join(index_line), variant_line
 
 

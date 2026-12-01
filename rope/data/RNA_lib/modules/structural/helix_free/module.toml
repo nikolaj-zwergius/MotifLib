@@ -2,12 +2,12 @@
 name = "Base"
 source = "ROAD"
 
-[module]
+[motif]
 symbol  = "H1"
-type = "module"
+type = "motif"
 priority = 0
 nonstandard = true
-reason = "Fallback module assigned to unmapped residues. Cannot be validated using the standard module validator."
+reason = "Fallback motif assigned to unmapped residues. Cannot be validated using the standard motif validator."
 has_constraints  = false
 [default]
 file = "helix_backbone.pdb"

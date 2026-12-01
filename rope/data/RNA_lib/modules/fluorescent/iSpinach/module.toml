@@ -3,7 +3,7 @@ name = "iSpinach"
 source = "PDB"
 doi=""
 
-[module]
+[motif]
 symbol  = "spI"
 type = "segmented"
 priority = 2

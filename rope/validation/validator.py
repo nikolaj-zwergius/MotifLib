@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 def validator() -> None:
-    """Validate discovered module packages and rebuild both library indexes.
+    """Validate discovered motif packages and rebuild both library indexes.
 
     Validation results are printed after index files have been updated.
     """
@@ -22,7 +22,7 @@ def validator() -> None:
         report = ValidationReport(
             package=package.parent.stem,
             path = package,
-            module=None,
+            motif=None,
             reports=[],
             validated=ValidationStatus.FAIL,
             indexed=False
@@ -56,7 +56,7 @@ def validator() -> None:
     for report in master_report:
         if report.validated == ValidationStatus.PASS:
             toml = load_toml(report.path)
-            used_symbols.append(toml.get("module",{}).get("symbol"))
+            used_symbols.append(toml.get("motif",{}).get("symbol"))
             index_line, variant_line = index_line_maker(toml,report.path)
             index_lines.append(index_line)
             variant_lines.append(variant_line)
@@ -124,79 +124,79 @@ def _validate_toml_sections(toml: dict[str, Any], result: ValidationResult) -> N
     error_type = "Missing Section"
     if "metadata" not in toml:
         result.errors.append((error_type, "No metadata section defined"))
-    if "module" not in toml:
-        result.errors.append((error_type, "No module section defined"))
+    if "motif" not in toml:
+        result.errors.append((error_type, "No motif section defined"))
     if "default" not in toml:
         result.errors.append((error_type, "No default section defined"))
 
 def _validate_toml_fields(toml: dict[str, Any], result: ValidationResult) -> None:
-    """Record missing required, recommended, or runtime-critical module fields.
+    """Record missing required, recommended, or runtime-critical motif fields.
 
     Required fields are reported as errors, absent recommendations as warnings,
     and absent priority or ``nonstandard`` metadata as functional warnings.
-    Module constraints and ``nonstandard`` reason fields must also agree with
+    motif constraints and ``nonstandard`` reason fields must also agree with
     their corresponding flags.
     """
     error_type = "Missing required field"
     fwarning_type = "Missing functional field"
     warning_type = "Missing recommend field"
     metadata = toml.get("metadata",{})
-    module = toml.get("module",{})
+    motif = toml.get("motif",{})
     default = toml.get("default",{})
     if not metadata.get("name"):
         result.errors.append((error_type, "No metadata.name field defined"))
     if not metadata.get("source"):
         result.warnings.append((warning_type,"No metadata.source field defined"))
-    if not module.get("symbol"):
-        result.errors.append((error_type, "No module.symbol field defined"))
-    if not module.get("type"):
-        result.errors.append((error_type, "No module.type field defined"))
-    if module.get("priority") is None:
-        result.functional_warnings.append((fwarning_type,"No module.priority defined"))
+    if not motif.get("symbol"):
+        result.errors.append((error_type, "No motif.symbol field defined"))
+    if not motif.get("type"):
+        result.errors.append((error_type, "No motif.type field defined"))
+    if motif.get("priority") is None:
+        result.functional_warnings.append((fwarning_type,"No motif.priority defined"))
     if not default.get("file"):
         result.errors.append((error_type,"No default.file defined"))
-    if module.get("nonstandard") is True:
-        if not module.get("reason"):
+    if motif.get("nonstandard") is True:
+        if not motif.get("reason"):
             result.errors.append((error_type,"when nonstandard is true reason must be given"))
-    if module.get("nonstandard") is False:
-       if module.get("reason"):
+    if motif.get("nonstandard") is False:
+       if motif.get("reason"):
            result.errors.append((error_type,"when nonstandard is false no reason must be given"))
-    if not module.get("nonstandard") and not module.get("sequence"):
-        result.errors.append((error_type,"No module.sequence field defined"))
-    if module.get("has_constraints") and not module.get("constraints"):
-        result.errors.append((error_type,"No module.constraints field defined"))
-    if module.get("nonstandard") is None:
-        result.functional_warnings.append((fwarning_type,"No module.nonstandard defined"))
-    if module.get("has_constraints") is True:
-        if not module.get("constraints"):
+    if not motif.get("nonstandard") and not motif.get("sequence"):
+        result.errors.append((error_type,"No motif.sequence field defined"))
+    if motif.get("has_constraints") and not motif.get("constraints"):
+        result.errors.append((error_type,"No motif.constraints field defined"))
+    if motif.get("nonstandard") is None:
+        result.functional_warnings.append((fwarning_type,"No motif.nonstandard defined"))
+    if motif.get("has_constraints") is True:
+        if not motif.get("constraints"):
             result.errors.append((error_type,"when has_constraints is true constraints must be given"))
-    if module.get("has_constraints") is False:
-       if module.get("constraints"):
+    if motif.get("has_constraints") is False:
+       if motif.get("constraints"):
            result.errors.append((error_type,"when has_constraints is false no constraints must be given"))
 
 def _validate_toml_types(toml: dict[str, Any], result: ValidationResult) -> None:
     """Append validation errors when recognized TOML fields have wrong types."""
     error_type = "Wrong field type"
     metadata = toml.get("metadata",{})
-    module = toml.get("module",{})
+    motif = toml.get("motif",{})
     default = toml.get("default",{})
 
     if metadata.get("name") and not type(metadata.get("name")) is str:
         result.errors.append((error_type,"metadata.name not string"))
-    if module.get("symbol") and not type(module.get("symbol")) is str:
-        result.errors.append((error_type,"module.symbol not string"))
-    if "priority" in module and not type(module.get("priority")) is int:
-        result.errors.append((error_type,"module.priority not integer"))
-    if "nonstandard" in module and not type(module.get("nonstandard")) is bool:
-        result.errors.append((error_type,"module.nonstandard not bool"))
-    if module.get("reason") and not type(module.get("reason")) is str:
-        result.errors.append((error_type,"module.reason not string"))
+    if motif.get("symbol") and not type(motif.get("symbol")) is str:
+        result.errors.append((error_type,"motif.symbol not string"))
+    if "priority" in motif and not type(motif.get("priority")) is int:
+        result.errors.append((error_type,"motif.priority not integer"))
+    if "nonstandard" in motif and not type(motif.get("nonstandard")) is bool:
+        result.errors.append((error_type,"motif.nonstandard not bool"))
+    if motif.get("reason") and not type(motif.get("reason")) is str:
+        result.errors.append((error_type,"motif.reason not string"))
     if default.get("file") and not type(default.get("file")) is str:
-        result.errors.append((error_type,"module.reason not string"))
-    if "has_constraints" in module and not type(module.get("has_constraints")) is bool:
-        result.errors.append((error_type,"module.has_constraints not bool"))
-    if "constraints" in module and not type(module.get("constraints")) is list:
-        result.errors.append((error_type,"module.constraints not list"))
+        result.errors.append((error_type,"motif.reason not string"))
+    if "has_constraints" in motif and not type(motif.get("has_constraints")) is bool:
+        result.errors.append((error_type,"motif.has_constraints not bool"))
+    if "constraints" in motif and not type(motif.get("constraints")) is list:
+        result.errors.append((error_type,"motif.constraints not list"))
 
 def validate_files(context: Validationcontext) -> ValidationResult:
     """Check structure-file references and validate package PDB entries.
@@ -302,9 +302,9 @@ def validate_index_state(
     if context.global_skip:
         result.status = ValidationStatus.SKIP
         return result
-    symbol = toml.get("module",{}).get("symbol")
+    symbol = toml.get("motif",{}).get("symbol")
     name = toml.get("metadata",{}).get("name")
-    sequence = toml.get("module",{}).get("sequence")
+    sequence = toml.get("motif",{}).get("sequence")
     path = str(Path(context.path.parent.stem)/Path(context.path.stem))
     if symbol in index:
         if path != str(Path(index[symbol].path)).replace(f"{chr(92)}","/"):

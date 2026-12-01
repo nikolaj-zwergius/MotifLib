@@ -1,6 +1,6 @@
 ﻿"""Clean RNA_lib PDB files.
 
-This module walks the RNA_lib directory tree, removes any lines that are not
+This motif walks the RNA_lib directory tree, removes any lines that are not
 ATOM/HETATM records, and normalizes atom names to the standard nucleotide
 library names.
 """
@@ -114,7 +114,7 @@ def clean_pdb_file(file_path: Path) -> None:
 
 def clean_rna_lib_pdb_files(root_dir: Path | None = None) -> None:
     if root_dir is None:
-        root_dir = ROOT/"data/RNA_lib/modules"
+        root_dir = ROOT/"data/RNA_lib/motifs"
     dirs = os.listdir(root_dir)  
   
     for folder in dirs:
@@ -122,8 +122,8 @@ def clean_rna_lib_pdb_files(root_dir: Path | None = None) -> None:
         if not path.is_dir():
             continue
 
-        for modules in os.listdir(path):
-            pdb_path = path/modules
+        for motifs in os.listdir(path):
+            pdb_path = path/motifs
             for file in os.listdir(pdb_path):
                 if file.endswith(".pdb"):
                     print(file)

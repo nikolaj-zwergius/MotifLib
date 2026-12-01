@@ -6,7 +6,7 @@ import argparse
 
 def library_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-    description="Validate PDB modules and generate/update library files",
+    description="Validate PDB motifs and generate/update library files",
     prog="rope-library",
     formatter_class=WideFormatter
     )

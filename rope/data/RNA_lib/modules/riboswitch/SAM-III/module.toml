@@ -3,7 +3,7 @@ name = "SAM-III"
 source = "PDB"
 doi="https://doi.org/10.1038/nsmb.1494"
 
-[module]
+[motif]
 symbol  = "S3"
 type = "segmented"
 priority = 2
