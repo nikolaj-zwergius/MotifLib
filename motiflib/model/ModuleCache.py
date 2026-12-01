@@ -1,8 +1,8 @@
 from collections.abc import Mapping
 
-from rope.io.motif_loader import load_motif
-from rope.model.Motif3D import Motif3D
-from rope.model.records import IndexEntry
+from motiflib.io.motif_loader import load_motif
+from motiflib.model.Motif3D import Motif3D
+from motiflib.model.records import IndexEntry
 
 class motifCache:
 

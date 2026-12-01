@@ -1,8 +1,8 @@
 from typing import Any, Mapping
 
-from rope.Constants import ROOT
-from rope.model.records import IndexEntry
-from rope.model.Motif3D import Motif3D, segmented_motif3D
+from motiflib.Constants import ROOT
+from motiflib.model.records import IndexEntry
+from motiflib.model.Motif3D import Motif3D, segmented_motif3D
 from pathlib import Path
 
 

@@ -1,8 +1,8 @@
-from rope.io.package_discover import find_packages
-from rope.io.index_handler import load_index, write_index, index_line_maker
-from rope.model.records import ValidationStatus,ValidationResult,ValidationReport,Validationcontext
-from rope.model.records import IndexEntry
-from rope.io.motif_loader import load_toml
+from motiflib.io.package_discover import find_packages
+from motiflib.io.index_handler import load_index, write_index, index_line_maker
+from motiflib.model.records import ValidationStatus,ValidationResult,ValidationReport,Validationcontext
+from motiflib.model.records import IndexEntry
+from motiflib.io.motif_loader import load_toml
 try:from tomllib import TOMLDecodeError
 except ImportError: from tomli import TOMLDecodeError
 from pathlib import Path

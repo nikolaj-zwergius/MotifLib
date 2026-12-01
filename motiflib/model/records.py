@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from typing import Any
-from rope.model.Motif3D import Motif3D,segmented_motif3D
+from motiflib.model.Motif3D import Motif3D,segmented_motif3D
 from enum import Enum
 from pathlib import Path
 from numpy import ndarray

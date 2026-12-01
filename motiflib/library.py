@@ -1,7 +1,7 @@
 import sys
-from rope.validation import validator
-from rope.utils.cli_helper import WideFormatter
-from rope.io.pdb_file_cleaner import clean_rna_lib_pdb_files
+from motiflib.validation import validator
+from motiflib.utils.cli_helper import WideFormatter
+from motiflib.io.pdb_file_cleaner import clean_rna_lib_pdb_files
 import argparse
 
 def library_parser() -> argparse.ArgumentParser:

@@ -1,8 +1,8 @@
 from pathlib import Path
 from typing import Any
 
-from rope.model.Motif3D import Motif3D, segmented_motif3D
-from rope.Constants import MOTIF_PATH
+from motiflib.model.Motif3D import Motif3D, segmented_motif3D
+from motiflib.Constants import MOTIF_PATH
 
 try: import tomllib
 except ImportError:

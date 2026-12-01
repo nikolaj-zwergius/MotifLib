@@ -1,9 +1,9 @@
 from __future__ import annotations
 import numpy as np
 from pathlib import Path
-from rope.model.StructuralElement import StructuralElement
-from rope.Constants import FOLDER,structural_markers
-from rope.Constants import SUGAR_ATOMS
+from motiflib.model.StructuralElement import StructuralElement
+from motiflib.Constants import FOLDER,structural_markers
+from motiflib.Constants import SUGAR_ATOMS
 from typing import Mapping
 from numpy import ndarray
 
