@@ -66,10 +66,14 @@ class Motif3D(StructuralElement):
         if len(self.build_cords) != self.len:
             raise Exception(f"{self.name}: Length of pdb {len(self.build_cords)} is not the same as Length of motif elements {self.len}")
 
-    def get_sugar_cords(self, res_ind: int) -> np.ndarray:
+    def get_sugar_cords(self, res_ind: int|None = None, coords: dict[str, tuple[float, float, float]]|None = None) -> np.ndarray:
         sugar_coord = {}
         sugar_coord_list=[]
-        coords = self.coord_dict[res_ind]
+
+        if coords is None and res_ind is not None:
+            assert self.coord_dict is not None
+            coords = self.coord_dict[res_ind]
+        assert coords is not None
         for atom in coords.keys():
             if atom in SUGAR_ATOMS:
                 sugar_coord[atom] = coords[atom]
@@ -125,8 +129,8 @@ class Motif3D(StructuralElement):
                             other_res_lines[-1].append(line)
                         if int(line[22:26]) == start_res_id:
                             start_res_coord[line[12:16].strip()] = (float(line[30:38]), float(line[38:46]), float(line[46:54]))
-            sugar_coord = get_sugar_cords(start_res_coord)
-            last_coord = get_sugar_cords(other_res_coord[-1])
+            sugar_coord = self.get_sugar_cords(coords=start_res_coord)
+            last_coord = self.get_sugar_cords(coords=other_res_coord[-1])
             other_res_coord_dict = other_res_coord.copy()
 
             for i in range(len(other_res_coord)):
@@ -363,8 +367,8 @@ class segmented_motif3D(Motif3D):
                 segment_sugar_coord[seq_index] = segment_last_coord[seq_index-1]
                 
             if seq_index == 0:
-                segment_sugar_coord[seq_index] = get_sugar_cords(start_res_coord[seq_index][-1])
-            segment_last_coord[seq_index] = get_sugar_cords(segment_other_res_coord[seq_index][-1])
+                segment_sugar_coord[seq_index] = self.get_sugar_cords(coords=start_res_coord[seq_index][-1])
+            segment_last_coord[seq_index] = self.get_sugar_cords(coords=segment_other_res_coord[seq_index][-1])
             segment_other_res_coord_dict[seq_index] = segment_other_res_coord[seq_index]
             for i in range(len(segment_other_res_coord[seq_index])):
                 segment_other_res_coord_list[seq_index].append(np.array(list(segment_other_res_coord[seq_index][i].values()), dtype=np.float32))
@@ -403,13 +407,13 @@ class segmented_motif3D(Motif3D):
         self.reset_elements()
 
 
-    def inverted(self) -> inv_segmented_motif:
-        mod = inv_segmented_motif("i"+self.name,self.file,"i"+self.symbol,self.segments,self.spacer,self.priority,self.ligand)
+    def inverted(self) -> inv_segmented_motif3D:
+        mod = inv_segmented_motif3D("i"+self.name,self.file,"i"+self.symbol,self.segments,self.spacer,self.priority,self.ligand)
         return mod
     
 
     
-class inv_segmented_motif(segmented_motif3D):
+class inv_segmented_motif3D(segmented_motif3D):
     """Segmented motif whose parsed structural segments are ordered in reverse."""
 
     def __init__(

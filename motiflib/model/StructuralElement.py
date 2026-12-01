@@ -15,7 +15,7 @@ class StructuralElement():
         self.build_cords:list[np.ndarray] = [np.ndarray((0,0))]
         self.build_lines:list[list[str]] = []
         self.last_coord: np.ndarray | None = None
-        self.coord_dic: None = None
+        self.coord_dict: None|list[dict[str, tuple[float, float, float]]] = None
         self.symbol = symbol
     
     def generate_cords(self) -> None:
