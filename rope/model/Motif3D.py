@@ -6,7 +6,7 @@ from rope.definitions.rope_def import FOLDER,structural_markers
 from rope.utils.dim3_utils import get_sugar_cords
 
 
-class motif(StructuralElement):
+class Motif3D(StructuralElement):
     """PDB-backed motif with sequence-checked build coordinates.
 
     The first PDB residue is the attachment anchor; later residues provide the
@@ -44,7 +44,7 @@ class motif(StructuralElement):
         self.segments = NotImplemented
 
         
-    def inverted(self) -> motif:
+    def inverted(self) -> Motif3D:
         """Subclass hook; raise ``NotImplementedError`` until inversion is supported."""
         raise NotImplementedError
 
@@ -164,7 +164,7 @@ class motif(StructuralElement):
             print(f"File {self.file} not found. Please check the file path.")
             raise
         
-    def _copy_state(self, variant: motif) -> None:
+    def _copy_state(self, variant: Motif3D) -> None:
         self.name = variant.name
         self.file = variant.file
         self.symbol = variant.symbol
@@ -187,7 +187,7 @@ class motif(StructuralElement):
         return f"motif: {self.name}"
 
 
-class segmented_motif(motif):
+class segmented_motif3D(Motif3D):
     """motif with separately addressable structural segments and spacers.
 
     The spacer list must contain exactly one fewer entry than the segment
@@ -356,7 +356,7 @@ class segmented_motif(motif):
             seq_index += 1
         return segment_sugar_coord, segment_other_res_coord_list, segment_other_res_lines, segment_last_coord,segment_other_res_coord_dict
     
-    def _copy_state_segments_variants(self, variant: segmented_motif) -> None:
+    def _copy_state_segments_variants(self, variant: segmented_motif3D) -> None:
         self.segments = variant.segments
         self.spacer = variant.spacer
         self.segment_start_cord = variant.segment_start_cord
@@ -394,7 +394,7 @@ class segmented_motif(motif):
     
 
     
-class inv_segmented_motif(segmented_motif):
+class inv_segmented_motif(segmented_motif3D):
     """Segmented motif whose parsed structural segments are ordered in reverse."""
 
     def __init__(

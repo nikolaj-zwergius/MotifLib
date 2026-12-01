@@ -2,7 +2,7 @@ from typing import Any, Mapping
 
 from rope.definitions.rope_def import ROOT
 from rope.model.records import IndexEntry
-from rope.model.motif import motif, segmented_motif
+from rope.model.Motif3D import Motif3D, segmented_motif3D
 from pathlib import Path
 
 
@@ -21,9 +21,9 @@ def build_IndexEntry(index_line: str) -> IndexEntry:
     if constrains != [""]:
         has_constrains = True
     if len(segments) == 1:
-        type = motif
+        type = Motif3D
     else:
-        type = segmented_motif
+        type = segmented_motif3D
     entry = IndexEntry(
         symbol= line_list[0],
         name=line_list[1],

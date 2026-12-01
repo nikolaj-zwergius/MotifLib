@@ -2,11 +2,11 @@ from pathlib import Path
 from typing import Any
 
 from rope.io.toml_io import load_toml
-from rope.model.motif import motif, segmented_motif
+from rope.model.Motif3D import Motif3D, segmented_motif3D
 from rope.definitions.rope_def import ROOT
 
 
-def load_motif(path: str | Path, wanted_variant: str) -> motif | segmented_motif:
+def load_motif(path: str | Path, wanted_variant: str) -> Motif3D | segmented_motif3D:
     """Load a motif definition and its requested variant from the RNA library.
 
     Relative ``path`` values are resolved under the library's motif directory.
@@ -38,11 +38,11 @@ def load_motif(path: str | Path, wanted_variant: str) -> motif | segmented_motif
 
 
     if motif_type == "motif":
-        mod =motif(name,file,symbol,sequence,priority,nonstandard,ligand)
+        mod = Motif3D(name,file,symbol,sequence,priority,nonstandard,ligand)
     elif motif_type == "segmented":
         sequence = motif.get("segments",[])
         spacer = motif.get("spacer",[])
-        mod = segmented_motif(name,file,symbol,sequence,spacer,priority,ligand)
+        mod = segmented_motif3D(name,file,symbol,sequence,spacer,priority,ligand)
     else:
         raise TypeError("No valid type for motif is given")
     return mod

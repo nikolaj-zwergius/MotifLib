@@ -1,7 +1,7 @@
 from collections.abc import Mapping
 
 from rope.io.motif_loader import load_motif
-from rope.model.motif import motif
+from rope.model.Motif3D import Motif3D
 from rope.model.records import IndexEntry
 
 class motifCache:
@@ -16,9 +16,9 @@ class motifCache:
     def __init__(self, index_library: Mapping[str, IndexEntry]) -> None:
         self.index_library = index_library
         self.index_libary_name_key = {}
-        self.cache: dict[tuple[str, str], motif] = {}
+        self.cache: dict[tuple[str, str], Motif3D] = {}
 
-    def get_motif(self, symbol: str, ligands: Mapping[str, str]) -> motif:
+    def get_motif(self, symbol: str, ligands: Mapping[str, str]) -> Motif3D:
         name  =  self.index_library[symbol].name
         variant = ligands.get(name, "default")
         key = (symbol, variant)
@@ -28,7 +28,7 @@ class motifCache:
 
         return self.cache[key]
     
-    def load_motif(self, key: tuple[str, str]) -> motif:
+    def load_motif(self, key: tuple[str, str]) -> Motif3D:
         path = self.index_library[key[0]].path
         mod  = load_motif(path,key[1])
         return mod

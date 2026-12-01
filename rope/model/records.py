@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from typing import Any
-from rope.model.motif import motif,segmented_motif
+from rope.model.Motif3D import Motif3D,segmented_motif3D
 from enum import Enum
 from pathlib import Path
 from numpy import ndarray
@@ -57,7 +57,7 @@ class IndexEntry:
     priority:int
     sequence:str
     segments: list[str]
-    type: type[motif]|type[segmented_motif]
+    type: type[Motif3D]|type[segmented_motif3D]
     has_constrain:bool
     constrains: list[str]
     index_line:str
