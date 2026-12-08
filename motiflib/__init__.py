@@ -1,5 +1,5 @@
 
-from motiflib.Constants import structural_markers, SUGAR_ATOMS
+from motiflib.Constants import structural_markers, SUGAR_ATOMS, NT_PATH
 from motiflib.model.Motif3D import Motif3D, segmented_motif3D, inv_segmented_motif3D
 from motiflib.model.StructuralElement import StructuralElement
 from motiflib.model.MotifCache import MotifCache
