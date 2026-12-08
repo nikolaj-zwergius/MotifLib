@@ -7,7 +7,7 @@ doi="https://doi.org/10.1038/nsmb.1494"
 symbol  = "PP7"
 type = "motif"
 priority = 2
-sequence = "GGCACAGAAGAUAUGGCUUCGUGCC"
+sequence = "GCACAGAAGAUAUGGCUUCGUGC"
 nonstandard = false
 has_constraints  = false
 

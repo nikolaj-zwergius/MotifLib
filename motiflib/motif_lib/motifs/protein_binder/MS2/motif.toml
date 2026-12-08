@@ -7,7 +7,7 @@ doi="https://doi.org/10.1038/nsmb.1494"
 symbol  = "MS2"
 type = "motif"
 priority = 2
-sequence = "AUGAGGAUUACCCAUG"
+sequence = "UGAGGAUYACCCA"
 nonstandard = false
 has_constraints  = false
 
