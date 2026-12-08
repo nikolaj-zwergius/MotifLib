@@ -310,10 +310,10 @@ def validate_index_state(
             result.errors.append((error_type,f"Symbol {symbol} already assigned to {index[symbol].path.replace(f"{chr(92)}","/")}"))
     for i in index.keys():
         if name == index[i].name and symbol != index[i] and path != str(Path(index[i].path)).replace(f"{chr(92)}","/"):
-            result.errors.append((error_type,f"Name {name} already assigned to {index[symbol].path}"))
+            result.errors.append((error_type,f"Name {name} already assigned to {index[i].path}"))
     for i in index.keys():
         if sequence == index[i].sequence and symbol != index[i] and path != str(Path(index[i].path)).replace(f"{chr(92)}","/"):
-            result.errors.append((error_type,f"Sequence in {path} is identical to {index[symbol].path}"))
+            result.errors.append((error_type,f"Sequence in {path} is identical to {index[i].path}"))
     if len(result.errors) == 0:
         result.status = ValidationStatus.PASS
     return result

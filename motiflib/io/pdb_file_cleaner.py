@@ -124,7 +124,6 @@ def clean_rna_lib_pdb_files() -> None:
             pdb_path = path/motifs
             for file in os.listdir(pdb_path):
                 if file.endswith(".pdb"):
-                    print(file)
                     clean_pdb_file(pdb_path/file)
 
 
