@@ -70,23 +70,21 @@ def validation_reporter(master_report: list[ValidationReport]) -> None:
     for report in master_report:
         print(report.package, report.validated)
         for sub in report.reports:
-            if sub.functional_error:
-                print("\t Functional Error: ")
-                for error in sub.functional_error:
-                    print("\t\t", error)
-        if report.validated == ValidationStatus.PASS:
-            continue
-        for sub in report.reports:
-            print("\t",sub.stage,sub.status)
+            if  report.validated != ValidationStatus.PASS or sub.functional_error:
+             print("\t",sub.stage,sub.status)
             if sub.errors:
                 print("\t ERRORS:")
                 for error in sub.errors:
                     print("\t\t",error)
-            if sub.functional_warnings:
+            if sub.functional_error:
+                print("\t Functional Error: ")
+                for error in sub.functional_error:
+                    print("\t\t", error)
+            if sub.functional_warnings and report.validated != ValidationStatus.PASS :
                 print("\t F warn:")
                 for error in sub.functional_warnings:
                     print("\t\t",error)
-            if sub.warnings:
+            if sub.warnings and report.validated != ValidationStatus.PASS :
                 print("\t WARN:")
                 for error in sub.warnings:
                     print("\t\t",error)
@@ -239,14 +237,16 @@ def _validate_pdb_files(context: Validationcontext, result: ValidationResult) ->
     toml = context.toml
     file = toml.get("default",{}).get("file")
     variant = toml.get("variant",{})
-    test_default = _pdb_logic(context.path/file,context,error_type)
-    if test_default:
-        result.errors.extend(test_default)
+    test_default, func_error = _pdb_logic(context.path/file,context,error_type)
+    result.errors.extend(test_default)
+    result.functional_error.extend(func_error)
     pdb_files.append(file)
 
     for key in variant:
         file = variant[key].get("file")
-        result.functional_error.extend(_pdb_logic(context.path/file,context,error_type))
+        error,func_error = _pdb_logic(context.path/file,context,error_type)
+        result.functional_error.extend(error)       
+        result.functional_error.extend(func_error)       
         pdb_files.append(file)
 
 
@@ -254,7 +254,7 @@ def _validate_pdb_files(context: Validationcontext, result: ValidationResult) ->
 
 
 
-def _pdb_logic(file: Path,context:Validationcontext, error_type: str) -> list[tuple[str, str]]:
+def _pdb_logic(file: Path,context:Validationcontext, error_type: str) -> tuple[list[tuple[str, str]],list[tuple[str, str]]]:
     errors = []
     first_index=None
     second_index = None
@@ -262,6 +262,7 @@ def _pdb_logic(file: Path,context:Validationcontext, error_type: str) -> list[tu
     seen_index = []
     p5phos = ["P","OP1","OP2"]
     seq = []
+    func_error = []
     with open(file,"r") as f:
         for line in f:
             if not line.startswith("ATOM"):
@@ -282,17 +283,17 @@ def _pdb_logic(file: Path,context:Validationcontext, error_type: str) -> list[tu
     for atom in p5phos:
         errors.append((error_type,f"5' phos atom {atom} not found in pdb at {file}"))
     if context.toml.get("motif").get("nonstandard") == True:
-        return errors
+        return errors, func_error
     if context.toml.get("motif").get("sequence") != "".join(seq) and len(context.toml.get("motif").get("sequence"))==len(seen_index):
         missmatch = 0
         for ix, ch in enumerate(context.toml.get("motif").get("sequence")):
             if seq[ix] not in one_letter_code[ch]:
                 missmatch += 1
         if missmatch > 0: 
-            errors.append((error_type,f"sequnce of the pdb {''.join(seq)} at {file} does not match toml"))
+            func_error.append((error_type,f"sequnce of the pdb {''.join(seq)} at {file} does not match toml"))
     if len(context.toml.get("motif").get("sequence"))!=len(seen_index):
         errors.append((error_type,f"Len {len(seen_index)} of the pdb at {file} does not match the length {len(context.toml.get("motif").get("sequence"))} defined in the toml"))
-    return errors
+    return errors, func_error
 
 
 def _validate_extra_files_exist(context: Validationcontext, result: ValidationResult) -> None:
