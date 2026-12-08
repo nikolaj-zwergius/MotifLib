@@ -1,3 +1,4 @@
+from motiflib.Constants import one_letter_code
 from motiflib.io.package_discover import find_packages
 from motiflib.io.index_handler import load_index, write_index, index_line_maker
 from motiflib.model.records import ValidationStatus,ValidationResult,ValidationReport,Validationcontext
@@ -68,6 +69,11 @@ def validator() -> None:
 def validation_reporter(master_report: list[ValidationReport]) -> None:
     for report in master_report:
         print(report.package, report.validated)
+        for sub in report.reports:
+            if sub.functional_error:
+                print("\t Functional Error: ")
+                for error in sub.functional_error:
+                    print("\t\t", error)
         if report.validated == ValidationStatus.PASS:
             continue
         for sub in report.reports:
@@ -233,10 +239,8 @@ def _validate_pdb_files(context: Validationcontext, result: ValidationResult) ->
     toml = context.toml
     file = toml.get("default",{}).get("file")
     variant = toml.get("variant",{})
-    main_failed = False
     test_default = _pdb_logic(context.path/file,context,error_type)
     if test_default:
-        main_failed = True
         result.errors.extend(test_default)
     pdb_files.append(file)
 
@@ -279,8 +283,13 @@ def _pdb_logic(file: Path,context:Validationcontext, error_type: str) -> list[tu
         errors.append((error_type,f"5' phos atom {atom} not found in pdb at {file}"))
     if context.toml.get("motif").get("nonstandard") == True:
         return errors
-    if context.toml.get("motif").get("sequence") == "".join(seq):
-        print("".join(seq),context.toml.get("metadata").get("name"))
+    if context.toml.get("motif").get("sequence") != "".join(seq) and len(context.toml.get("motif").get("sequence"))==len(seen_index):
+        missmatch = 0
+        for ix, ch in enumerate(context.toml.get("motif").get("sequence")):
+            if seq[ix] not in one_letter_code[ch]:
+                missmatch += 1
+        if missmatch > 0: 
+            errors.append((error_type,f"sequnce of the pdb {''.join(seq)} at {file} does not match toml"))
     if len(context.toml.get("motif").get("sequence"))!=len(seen_index):
         errors.append((error_type,f"Len {len(seen_index)} of the pdb at {file} does not match the length {len(context.toml.get("motif").get("sequence"))} defined in the toml"))
     return errors
