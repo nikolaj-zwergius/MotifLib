@@ -1,0 +1,18 @@
+[metadata]
+name = "MS2-Aptamer"
+source = "PDB"
+doi="https://doi.org/10.1038/nsmb.1494"
+
+[motif]
+symbol  = "MS2"
+type = "motif"
+priority = 2
+sequence = "AUGAGGAUUACCCAUG"
+nonstandard = false
+has_constraints  = false
+
+[default]
+name = "MS2"
+source_pdb = "1ZDI"
+file = "MS2_1ZDI.pdb"
+
