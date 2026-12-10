@@ -167,21 +167,6 @@ class Motif3D(StructuralElement):
             print(f"File {self.file} not found. Please check the file path.")
             raise
         
-    def _copy_state(self, variant: Motif3D) -> None:
-        self.name = variant.name
-        self.file = variant.file
-        self.symbol = variant.symbol
-        self.sequence = variant.sequence
-        if self.ligand is not None:
-            self.ligand = variant.ligand
-            self.ligand_coords = variant.ligand_coords
-            self.ligand_lines = variant.ligand_lines
-        self.len = variant.len
-        self.start_cord = variant.start_cord
-        self.build_cords = variant.build_cords
-        self.build_lines = variant.build_lines
-        self.last_coord = variant.last_coord
-        self.coord_dict = variant.coord_dict
 
     def __str__(self) -> str:
         return f"motif: {self.name}"
@@ -358,37 +343,7 @@ class segmented_motif3D(Motif3D):
                 segment_other_res_coord_list[seq_index].append(np.array(list(segment_other_res_coord[seq_index][i].values()), dtype=np.float32))
             seq_index += 1
         return segment_sugar_coord, segment_other_res_coord_list, segment_other_res_lines, segment_last_coord,segment_other_res_coord_dict
-    
-    def _copy_state_segments_variants(self, variant: segmented_motif3D) -> None:
-        self.segments = variant.segments
-        self.spacer = variant.spacer
-        self.segment_start_cord = variant.segment_start_cord
-        self.segment_build_cords = variant.segment_build_cords
-        self.segment_build_lines = variant.segment_build_lines
-        self.segment_last_coord = variant.segment_last_coord
-        self.segment_coord_dict = variant.segment_coord_dict
-        self._copy_state(variant)
-    
 
-    def change_elements(self, seg_index: int) -> None:
-        self.start_cord  = self.segment_start_cord[seg_index]
-        self.build_cords = self.segment_build_cords[seg_index]
-        self.build_lines = self.segment_build_lines[seg_index]
-        self.last_coord  = self.segment_last_coord[seg_index]
-        self.coord_dict  = self.segment_coord_dict[seg_index]
-        self.sequence =  self.segments[seg_index]
-
-
-    def reset_elements(self) -> None:
-        self.start_cord  = self.full_start_cord 
-        self.build_cords = self.full_build_cords
-        self.build_lines = self.full_build_lines
-        self.last_coord  = self.full_last_coord 
-        self.coord_dict  = self.full_coord_dict 
-        self.sequence = self.full_sequence
-    
-    def reset(self) -> None:
-        self.reset_elements()
 
 
     def inverted(self) -> inv_segmented_motif3D:
