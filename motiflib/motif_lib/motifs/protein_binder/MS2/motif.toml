@@ -10,6 +10,8 @@ priority = 2
 sequence = "UGAGGAUYACCCA"
 nonstandard = false
 has_constraints  = false
+protein = true
+
 
 [default]
 name = "MS2"

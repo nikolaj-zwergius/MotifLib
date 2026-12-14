@@ -7,7 +7,7 @@ doi="https://doi.org/10.1093/nar/gkae1218"
 symbol  = "B"
 type = "segmented"
 priority = 2
-sequence = "GACGGUCGGGUCCAGCUUCGUGUCGAGUAGAGUGUGGGC"
+sequence = "GACGGUCGGGUCCAGYUYSSUGUCGAGUAGAGUGUGGGC"
 segments = ["GACGGUCGGGUCCAN","NGUCGAGUAGAGUGUGGGC"]
 spacer =["CUUCG"]
 

@@ -1,3 +1,4 @@
+from motiflib.Constants import one_letter_code, amino_acids
 from motiflib.io.package_discover import find_packages
 from motiflib.io.index_handler import load_index, write_index, index_line_maker
 from motiflib.model.records import ValidationStatus,ValidationResult,ValidationReport,Validationcontext
@@ -29,17 +30,17 @@ def validator() -> None:
         result = validate_toml(context)
         report.reports.append(result)
         if result.status == ValidationStatus.FAIL:
-            context.global_skip = False
+            context.global_skip = True
         
         result = validate_files(context)
         report.reports.append(result)
         if result.status == ValidationStatus.FAIL:
-            context.global_skip = False
+            context.global_skip = True
 
         result = validate_index_state(context,index)
         report.reports.append(result)
         if result.status == ValidationStatus.FAIL:
-            global_skip = False
+            context.global_skip = True
 
         for i in report.reports:
             #print(package.parent.stem,i.stage,i.status)
@@ -68,19 +69,22 @@ def validator() -> None:
 def validation_reporter(master_report: list[ValidationReport]) -> None:
     for report in master_report:
         print(report.package, report.validated)
-        if report.validated == ValidationStatus.PASS:
-            continue
         for sub in report.reports:
-            print("\t",sub.stage,sub.status)
+            if  report.validated != ValidationStatus.PASS or sub.functional_error:
+             print("\t",sub.stage,sub.status)
             if sub.errors:
                 print("\t ERRORS:")
                 for error in sub.errors:
                     print("\t\t",error)
-            if sub.functional_warnings:
+            if sub.functional_error:
+                print("\t Functional Error: ")
+                for error in sub.functional_error:
+                    print("\t\t", error)
+            if sub.functional_warnings and report.validated != ValidationStatus.PASS :
                 print("\t F warn:")
                 for error in sub.functional_warnings:
                     print("\t\t",error)
-            if sub.warnings:
+            if sub.warnings and report.validated != ValidationStatus.PASS :
                 print("\t WARN:")
                 for error in sub.warnings:
                     print("\t\t",error)
@@ -111,7 +115,6 @@ def validate_toml(context: Validationcontext) -> ValidationResult:
     _validate_toml_sections(toml, result)
     _validate_toml_fields(toml,result)
     _validate_toml_types(toml,result)
-
 
     ### missing variant logic
     if len(result.errors) == 0:
@@ -154,11 +157,9 @@ def _validate_toml_fields(toml: dict[str, Any], result: ValidationResult) -> Non
         result.functional_warnings.append((fwarning_type,"No motif.priority defined"))
     if not default.get("file"):
         result.errors.append((error_type,"No default.file defined"))
-    if motif.get("nonstandard") is True:
-        if not motif.get("reason"):
+    if motif.get("nonstandard") is True and not motif.get("reason"):
             result.errors.append((error_type,"when nonstandard is true reason must be given"))
-    if motif.get("nonstandard") is False:
-       if motif.get("reason"):
+    if motif.get("nonstandard") is False and  motif.get("reason"):
            result.errors.append((error_type,"when nonstandard is false no reason must be given"))
     if not motif.get("nonstandard") and not motif.get("sequence"):
         result.errors.append((error_type,"No motif.sequence field defined"))
@@ -220,8 +221,6 @@ def validate_files(context: Validationcontext) -> ValidationResult:
         return result
 
     _validate_pdb_files(context,result)
-
-
     if len(result.errors) == 0:
         result.status =  ValidationStatus.PASS
     return result
@@ -233,32 +232,68 @@ def _validate_pdb_files(context: Validationcontext, result: ValidationResult) ->
     ``functional_error``. The current format-checking hook reports no issues.
     """
     assert context.toml is not None
-    error_type = "PDB Format Error"
+    error_type = "PDB File Error"
     pdb_files = []
     toml = context.toml
     file = toml.get("default",{}).get("file")
     variant = toml.get("variant",{})
-    main_failed = False
-    test_default = _pdb_logic(context.path/file,error_type)
-    if not test_default:
-        main_failed = True
-        result.errors.extend(test_default)
+    test_default, func_error = _pdb_logic(context.path/file,context,error_type)
+    result.errors.extend(test_default)
+    result.functional_error.extend(func_error)
     pdb_files.append(file)
 
     for key in variant:
         file = variant[key].get("file")
-        result.functional_error.extend(_pdb_logic(context.path/file,error_type))
+        error,func_error = _pdb_logic(context.path/file,context,error_type)
+        result.functional_error.extend(error)       
+        result.functional_error.extend(func_error)       
         pdb_files.append(file)
 
 
     context.pdbs = pdb_files
 
 
-def _pdb_logic(file: Path, error_type: str) -> list[tuple[str, str]]:
+
+def _pdb_logic(file: Path,context:Validationcontext, error_type: str) -> tuple[list[tuple[str, str]],list[tuple[str, str]]]:
     errors = []
-
-
-    return errors
+    first_index=None
+    second_index = None
+    current_index = None
+    seen_index = []
+    p5phos = ["P","OP1","OP2"]
+    seq = []
+    func_error = []
+    with open(file,"r") as f:
+        for line in f:
+            if not line.startswith("ATOM") or line[17:20] in amino_acids:
+                continue
+            
+            if int(line[22:26]) not in seen_index:
+                current_index = int(line[22:26])
+            if current_index != first_index and first_index is None:
+                first_index = current_index
+            if current_index != second_index and first_index is not None and second_index is None:
+                second_index = current_index
+            if current_index == second_index and line[13:16].strip() in p5phos:
+                p5phos.pop(p5phos.index(line[13:16].strip()))
+            if first_index != current_index and current_index not in seen_index:
+                seen_index.append(current_index)
+                seq.append(line[16:18].strip())
+                
+    for atom in p5phos:
+        errors.append((error_type,f"5' phos atom {atom} not found in pdb at {file}"))
+    if context.toml.get("motif").get("nonstandard") == True:
+        return errors, func_error
+    if context.toml.get("motif").get("sequence") != "".join(seq) and len(context.toml.get("motif").get("sequence"))==len(seen_index):
+        missmatch = 0
+        for ix, ch in enumerate(context.toml.get("motif").get("sequence")):
+            if seq[ix] not in one_letter_code[ch]:
+                missmatch += 1
+        if missmatch > 0: 
+            func_error.append((error_type,f"sequnce of the pdb {''.join(seq)} at {file} does not match toml"))
+    if len(context.toml.get("motif").get("sequence"))!=len(seen_index):
+        errors.append((error_type,f"Len {len(seen_index)} of the pdb at {file} does not match the length {len(context.toml.get("motif").get("sequence"))} defined in the toml"))
+    return errors, func_error
 
 
 def _validate_extra_files_exist(context: Validationcontext, result: ValidationResult) -> None:
@@ -287,7 +322,6 @@ def validate_index_state(
     An existing index entry for the same package path is treated as the same
     package rather than a conflict.
     """
-    assert context.toml is not None
     error_type = "Index Error"
     result = ValidationResult(
         stage="Index Validation",
@@ -297,10 +331,11 @@ def validate_index_state(
         errors=[],
         functional_error=[]
     )
-    toml = context.toml
     if context.global_skip:
         result.status = ValidationStatus.SKIP
         return result
+    assert context.toml is not None
+    toml = context.toml
     symbol = toml.get("motif",{}).get("symbol")
     name = toml.get("metadata",{}).get("name")
     sequence = toml.get("motif",{}).get("sequence")
