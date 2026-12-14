@@ -37,6 +37,7 @@ class Motif3D(StructuralElement):
         self.nonstandard = nonstandard
         self.generate_cords()
         self.ligand = ligand
+        self.protein = protein
         if protein:
             self.protein_coord, self.protein_line = self.get_protein_coords()
         if ligand is not None:
