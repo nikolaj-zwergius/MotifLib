@@ -39,7 +39,7 @@ class Motif3D(StructuralElement):
         self.ligand = ligand
         self.protein = protein
         if protein:
-            self.protein_coord, self.protein_line = self.get_protein_coords()
+            self.protein_coord, self.protein_lines = self.get_protein_coords()
         if ligand is not None:
             self.ligand_coords,self.ligand_lines = self.get_ligand_coords()
         self.set_len()
@@ -143,10 +143,10 @@ class Motif3D(StructuralElement):
                         pdb_lines.append([])
                         current_res_id = int(line[22:26])
                     coords[-1][line[12:16].strip()] = (float(line[30:38]), float(line[38:46]), float(line[46:54]))             
-                    pdb_lines[-1].apppend(line)
+                    pdb_lines[-1].append(line)
         npcoords = []
         for i in range(len(coords)):
-            npcoords[i] = np.array(list(coords[i].values()),dtype=np.float32)
+            npcoords.append(np.array(list(coords[i].values()),dtype=np.float32))
         return npcoords,pdb_lines
 
     
