@@ -27,3 +27,12 @@ one_letter_code = {"A":{"A"},
                    "H":{"A","C","U"},
                    "D":{"A","G","U"},
                    "B":{"C","G","U"},}
+
+
+
+amino_acids = {
+    "ALA", "ARG", "ASN", "ASP", "CYS",
+    "GLU", "GLN", "GLY", "HIS", "ILE",
+    "LEU", "LYS", "MET", "PHE", "PRO",
+    "SER", "THR", "TRP", "TYR", "VAL"
+}

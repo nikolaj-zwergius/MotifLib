@@ -1,4 +1,4 @@
-from motiflib.Constants import one_letter_code
+from motiflib.Constants import one_letter_code, amino_acids
 from motiflib.io.package_discover import find_packages
 from motiflib.io.index_handler import load_index, write_index, index_line_maker
 from motiflib.model.records import ValidationStatus,ValidationResult,ValidationReport,Validationcontext
@@ -265,7 +265,7 @@ def _pdb_logic(file: Path,context:Validationcontext, error_type: str) -> tuple[l
     func_error = []
     with open(file,"r") as f:
         for line in f:
-            if not line.startswith("ATOM"):
+            if not line.startswith("ATOM") or line[17:20] in amino_acids:
                 continue
             
             if int(line[22:26]) not in seen_index:

@@ -2,7 +2,7 @@ from __future__ import annotations
 import numpy as np
 from pathlib import Path
 from motiflib.model.StructuralElement import StructuralElement
-from motiflib.Constants import FOLDER,structural_markers
+from motiflib.Constants import FOLDER,structural_markers, amino_acids
 from typing import Mapping
 from numpy import ndarray
 
@@ -27,6 +27,7 @@ class Motif3D(StructuralElement):
         priority: int = 0,
         nonstandard: bool = False,
         ligand: str | None = None,
+        protein: bool = False
     ) -> None:
         super().__init__(name, file, symbol)
         self.name = name
@@ -36,7 +37,8 @@ class Motif3D(StructuralElement):
         self.nonstandard = nonstandard
         self.generate_cords()
         self.ligand = ligand
-
+        if protein:
+            self.protein_coord, self.protein_line = self.get_protein_coords()
         if ligand is not None:
             self.ligand_coords,self.ligand_lines = self.get_ligand_coords()
         self.set_len()
@@ -101,7 +103,7 @@ class Motif3D(StructuralElement):
         try:
             with open(self.file, 'r') as f:
                 for line in f:
-                    if line.startswith('ATOM'):
+                    if line.startswith('ATOM') and line[17:20] not in amino_acids:
                         if start_res_id is None:
                             start_res_id = int(line[22:26])
                         elif int(line[22:26]) != start_res_id:
@@ -126,7 +128,27 @@ class Motif3D(StructuralElement):
             return None, None, None, None,None,False
         return sugar_coord, other_res_coord, other_res_lines, last_coord,other_res_coord_dict,True
 
+    def get_protein_coords(self) -> tuple[list[np.array],list[list[str]]]:
+        coords = []
+        pdb_lines = []
+        current_res_id = None
+        with open(FOLDER/self.file, "r") as f:
+            for line in f:
+                if not line.startswith("ATOM") and not line.startswith("HETATM"):
+                    continue
+                if line[17:20] in amino_acids:
+                    if int(line[22:26]) != current_res_id:
+                        coords.append({})
+                        pdb_lines.append([])
+                        current_res_id = int(line[22:26])
+                    coords[-1][line[12:16].strip()] = (float(line[30:38]), float(line[38:46]), float(line[46:54]))             
+                    pdb_lines[-1].apppend(line)
+        npcoords = []
+        for i in range(len(coords)):
+            npcoords[i] = np.array(list(coords[i].values()),dtype=np.float32)
+        return npcoords,pdb_lines
 
+    
     def get_ligand_coords(
         self,
     ) -> tuple[list[np.ndarray], list[list[str]]]:
@@ -208,6 +230,7 @@ class segmented_motif3D(Motif3D):
         spacer: list[str],
         priority: int,
         ligand: str | None = None,
+        protein: bool = False
     ) -> None:
         try:
             assert type(sequence) == list
@@ -223,7 +246,7 @@ class segmented_motif3D(Motif3D):
             if i != len(sequence)-1:
                 spaced_sequences.append(spacer[i])
         spaced_sequences = "".join(spaced_sequences)
-        super().__init__(name, file, symbol, spaced_sequences,priority=priority,ligand=ligand)
+        super().__init__(name, file, symbol, spaced_sequences,priority=priority,ligand=ligand,protein=protein)
         self.segments = sequence
         self.segments_len = len(sequence)
         self.spacer = spacer

@@ -43,14 +43,14 @@ def load_motif(path: str | Path, wanted_variant: str) -> Motif3D | segmented_mot
     file = path/variant.get("file","")
     motif_type= motif.get("type")
     ligand = variant.get("ligand",None)
-
+    protein = motif.get("protein",False)
 
     if motif_type == "motif":
-        mod = Motif3D(name,file,symbol,sequence,priority,nonstandard,ligand)
+        mod = Motif3D(name,file,symbol,sequence,priority,nonstandard,ligand,protein)
     elif motif_type == "segmented":
         sequence = motif.get("segments",[])
         spacer = motif.get("spacer",[])
-        mod = segmented_motif3D(name,file,symbol,sequence,spacer,priority,ligand)
+        mod = segmented_motif3D(name,file,symbol,sequence,spacer,priority,ligand,protein)
     else:
         raise TypeError("No valid type for motif is given")
     return mod
