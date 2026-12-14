@@ -6,7 +6,7 @@ library names.
 """
 
 from pathlib import Path
-from motiflib.Constants import MOTIF_PATH
+from motiflib.Constants import MOTIF_PATH, amino_acids
 import os
 STANDARD_ATOM_NAME_MAP = {
     'O1P': 'OP1',
@@ -48,7 +48,7 @@ def _slice_field(line: str, start: int, end: int) -> str:
 
 
 def _format_pdb_atom_line(
-    line: str, current_res: int, res_index: int
+    line: str, current_res: int, res_index: int,chain_id:str=""
 ) -> tuple[str, int, int]:
     """Normalize one atom record and renumber residues consecutively.
 
@@ -62,7 +62,8 @@ def _format_pdb_atom_line(
     atom_name = _slice_field(line, 12, 16)
     alt_loc = _slice_field(line, 16, 17)
     res_name = _slice_field(line, 17, 20).strip()
-    chain_id = "A"
+    if not chain_id:
+        chain_id = line[21]
     res_seq = _slice_field(line, 22, 26).strip()
     if current_res != int(res_seq):
         res_index += 1
@@ -104,7 +105,10 @@ def clean_pdb_file(file_path: Path) -> None:
     for line in original_lines:
         if not _is_pdb_atom_line(line):
             continue
-        line, current_res, res_index = _format_pdb_atom_line(line,current_res,res_index)
+        if line[17:20] in amino_acids:
+            line,current_res,res_index = _format_pdb_atom_line(line,current_res,res_index)
+        else:
+            line, current_res, res_index = _format_pdb_atom_line(line,current_res,res_index,chain_id="A")
         cleaned_lines.append(line)
 
     if cleaned_lines != original_lines:
