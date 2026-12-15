@@ -7,7 +7,7 @@ doi="https://doi.org/10.1038/s41467-023-38683-3"
 symbol  = "bR"
 type = "motif"
 priority = 2
-sequence = "GCGCCGGUUAGGCAGAGGUGGGUGGUGUGGAGGAGUAUCUGUCCGGCGC"
+sequence = "GCCGGUUAGGCAGAGGUGGGUGGUGUGGAGGAGUAUCUGUCCGGC"
 nonstandard = false
 has_constraints  = false
 
